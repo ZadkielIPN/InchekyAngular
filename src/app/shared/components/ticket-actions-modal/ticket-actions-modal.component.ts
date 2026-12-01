@@ -16,7 +16,6 @@ export class TicketActionsModalComponent implements OnDestroy {
   private readonly tickets = inject(TicketService);
 
   readonly venta = input.required<Venta>();
-  /** Correo sugerido (normalmente el del cliente de la venta). */
   readonly defaultEmail = input('');
   readonly closed = output<void>();
 

@@ -8,6 +8,7 @@ import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { TicketService } from '../../../core/services/ticket.service';
 import { LoadingComponent } from '../loading/loading.component';
+import {FormsModule} from '@angular/forms';
 
 type Rec = Record<string, any>;
 type DetailType = 'text' | 'money' | 'date' | 'datetime' | 'bool' | 'number';
@@ -133,7 +134,7 @@ const DETAIL_CONFIG: Record<string, EntityDetailConfig> = {
 @Component({
   selector: 'app-generic-entity-detail',
   standalone: true,
-  imports: [RouterLink, LoadingComponent, CurrencyPipe, DatePipe, DecimalPipe],
+  imports: [RouterLink, LoadingComponent, CurrencyPipe, DatePipe, DecimalPipe, FormsModule],
   templateUrl: './generic-entity-detail.component.html',
 })
 export class GenericEntityDetailComponent {

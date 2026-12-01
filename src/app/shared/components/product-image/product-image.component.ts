@@ -34,9 +34,8 @@ import { PRODUCT_PLACEHOLDER, productImageUrl } from '../../../core/utils/produc
   `,
 })
 export class ProductImageComponent {
-  /** Nombre de archivo (uploads/productos) o enlace completo; vacío = placeholder. */
+
   readonly imagen = input<string | null | undefined>(null);
-  /** URL directa (p. ej. vista previa de un archivo recién elegido); tiene prioridad. */
   readonly preview = input<string | null>(null);
   readonly alt = input('');
 
