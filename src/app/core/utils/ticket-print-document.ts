@@ -77,7 +77,7 @@ export function createTicketPrintDocument(venta: Venta, logoUrl: string): string
   <title>Ticket de venta #${venta.id}</title>
   <style>
     * { box-sizing: border-box; }
-    @page { size: 58mm; margin: 0; }
+    @page { size: 58mm auto; margin: 0; }
     html, body { margin: 0; padding: 0; color: #111; font: 10px Arial, sans-serif; }
     body { background: #f3f4f6; }
     .toolbar { display: flex; justify-content: center; gap: 8px; padding: 12px; }
