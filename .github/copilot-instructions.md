@@ -55,3 +55,11 @@ Consulta las Skills en `.github/skills/` cuando la tarea corresponda:
 - `incheky-forms`: creación, validación, envío, accesibilidad y pruebas de formularios.
 
 Las instrucciones y Skills son guías de trabajo, no sustituyen la inspección del código actual. Si una regla contradice el código real o una versión instalada, explica el conflicto y prioriza una solución verificada y compatible.
+
+
+## Coordinación con los otros clientes
+- Backend: https://github.com/ZadkielIPN/Incheky (master).
+- Angular: https://github.com/ZadkielIPN/InchekyAngular (master).
+- Android: https://github.com/ZadkielIPN/InchekyAndroid (main).
+- En cambios de contrato, sesión, roles o reglas de negocio, consulta los repositorios afectados y sigue `CROSS_CLIENT_COORDINATION.md`.
+- Las Skills no se comunican ni sincronizan automáticamente; declara cualquier repositorio que no hayas podido inspeccionar.
