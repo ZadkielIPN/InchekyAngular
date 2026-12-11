@@ -36,7 +36,9 @@ No renombrar ni eliminar campos/endpoints, cambiar status codes, permisos o comp
 - incluir pruebas de contrato/regresión.
 
 ## Contrato OpenAPI
-La documentación Swagger/OpenAPI del backend debe reflejar el comportamiento implementado. Cuando se formalice un archivo OpenAPI versionado, debe generarse o validarse desde la implementación real (por ejemplo, endpoint springdoc), revisarse en PR y consumirse como contrato por ambos clientes. No mantener a mano una especificación divergente ni inventar endpoints. Esta guía no afirma que ya exista una especificación estática compartida.
+El backend es la fuente de verdad. Su workflow [OpenAPI contract](https://github.com/ZadkielIPN/Incheky/actions/workflows/openapi-contract.yml) genera el documento desde la revisión backend y lo valida antes de publicar el artefacto `incheky-openapi-<commit-sha>`. Descarga el artefacto de una ejecución exitosa para revisar rutas, parámetros, esquemas JSON y respuestas antes de modificar servicios, modelos o interceptores Angular.
+
+La salida actual es un artefacto generado por ejecución, no todavía un archivo estático versionado ni una comparación automática de breaking changes. No inventar endpoints ni mantener una especificación manual divergente. Los cambios incompatibles requieren revisión explícita y pruebas en backend y clientes.
 
 ## CI
 Los workflows de cada repositorio deben ejecutar sus propias pruebas/builds. Una verificación cruzada de contratos puede añadirse después de establecer una especificación OpenAPI estable y versionada. No bloquear despliegues con verificaciones inexistentes o ficticias.
