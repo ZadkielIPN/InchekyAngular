@@ -52,5 +52,6 @@ Consulta las Skills en `.github/skills/` cuando la tarea corresponda:
 - `incheky-api-contract`: integración HTTP, modelos, endpoints, autenticación y contrato backend.
 - `incheky-routing`: rutas, guards, roles, navegación y carga diferida.
 - `incheky-testing`: pruebas unitarias y de componentes con la configuración existente.
+- `incheky-forms`: creación, validación, envío, accesibilidad y pruebas de formularios.
 
 Las instrucciones y Skills son guías de trabajo, no sustituyen la inspección del código actual. Si una regla contradice el código real o una versión instalada, explica el conflicto y prioriza una solución verificada y compatible.
