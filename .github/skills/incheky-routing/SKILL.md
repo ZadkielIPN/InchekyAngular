@@ -38,7 +38,7 @@ Treat these as current conventions and inspect the current route file before edi
 - Ensure the navigation menu reflects the same role-based user experience as the route definitions.
 - Handle unauthorized navigation with a sensible destination and preserve the intended return URL only if the existing auth flow supports it safely.
 - Do not interpret frontend guards as security enforcement. Backend endpoints must independently enforce authentication and authorization.
-- Do not assume future Spring Security means JWT. The current frontend baseline uses an HTTP session cookie; adapt only after verifying the implemented backend contract.
+- JWT bearer authentication is the approved target for the backend, but the current client may still use HttpSession/JSESSIONID. Do not switch guards or auth state based on this decision alone; adapt only after the backend migration and generated OpenAPI contract are implemented and coordinated. Guards remain UX controls, never authorization boundaries.
 
 ## Navigation UI
 
