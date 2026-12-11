@@ -12,6 +12,7 @@ on:
       - '.github/prompts/**'
       - '.github/skills/**'
       - '.github/copilot-instructions.md'
+      - '.github/workflows/**'
       - 'CROSS_CLIENT_COORDINATION.md'
       - 'README.md'
 
