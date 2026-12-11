@@ -81,11 +81,25 @@ The project currently uses standalone Angular components, Angular Signals, funct
 - Treat browser-stored user/role data as display state only, not authoritative authorization.
 - Backend authorization is mandatory even when the UI hides controls or route guards block access.
 
-## Future Spring Security integration
+## Approved JWT target and current compatibility baseline
 
-Spring Security is planned for the backend. Do not assume that its introduction requires JWT or a frontend authentication rewrite.
+The approved target for Incheky is Spring Security with JWT bearer access tokens for protected REST API calls. This is an architectural decision; it is not proof that the backend has completed the migration.
 
-Before changing the client authentication flow, inspect the implemented backend configuration and verify the actual authentication mechanism, session behavior, cookie attributes, CORS, CSRF, endpoint authorization, role mapping, login/logout semantics and expiration behavior. Preserve the current HttpSession/JSESSIONID flow until the backend implementation explicitly changes it. Never disable CSRF or weaken backend security to work around a frontend issue.
+Until the backend implementation and generated OpenAPI contract explicitly expose the new behavior:
+- Preserve the existing HttpSession/JSESSIONID client behavior.
+- Do not send speculative Authorization headers or add token refresh logic.
+- Verify the current AuthService, functional interceptor, guards, backend endpoints and real 401/403 behavior before editing.
+
+When the backend JWT contract is implemented and coordinated:
+- Use the backend-generated OpenAPI contract as the source of truth for login, standard/NFC login, refresh, logout, current-user and error responses.
+- Keep short-lived access tokens in memory (for example, in a dedicated authentication service/signal state); never persist access or refresh tokens in localStorage or sessionStorage.
+- Use the refresh transport selected by the backend architecture. Compare a same-site custom-domain/BFF approach with a Secure, HttpOnly refresh cookie. Inspect the actual Azure Static Web Apps and App Service origins: cross-site cookie behavior, SameSite, browser third-party-cookie restrictions, CORS credentials and CSRF must be addressed explicitly. Do not assume withCredentials alone solves this.
+- If refresh uses an HttpOnly cookie, send credentials only to the required refresh/logout flows, implement the documented CSRF mechanism, and do not assume that withCredentials alone is sufficient.
+- Add a functional interceptor that attaches Authorization: Bearer only to the intended API origin. Do not attach tokens to arbitrary third-party URLs.
+- Coordinate concurrent refresh requests so only one refresh operation runs at a time. Retry a failed protected request at most once after a successful refresh; avoid loops and do not treat 403 as an expired token.
+- On unrecoverable 401/refresh failure, clear in-memory authentication state and route the user through the established login UX.
+- Keep role/permission data for UX only. Backend authorization is authoritative.
+- Do not weaken CORS, bypass CSRF, expose credentials or silently change NFC login behavior.
 
 ## Refactoring workflow
 
