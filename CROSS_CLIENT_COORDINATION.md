@@ -50,3 +50,24 @@ La salida actual es un artefacto generado por ejecución, no todavía un archivo
 
 ## CI
 Los workflows de cada repositorio deben ejecutar sus propias pruebas/builds. Una verificación cruzada de contratos puede añadirse después de establecer una especificación OpenAPI estable y versionada. No bloquear despliegues con verificaciones inexistentes o ficticias.
+
+
+## Roadmap por fases y flujo de entrega
+
+El roadmap completo está en docs/roadmap/PLAN-MAESTRO-INCH​​EKY.md. Las copias de los tres repositorios deben mantenerse idénticas. Todas las fases están pendientes de auditoría hasta contrastarlas con el código.
+
+Usa los tres prompts reutilizables de .github/prompts/:
+- /planificar-fase: Plan mode, inspección y propuesta de una fase; no cambia archivos.
+- /implementar-fase: Agent mode, implementa únicamente el plan aprobado.
+- /auditar-fase: revisión de solo lectura antes de integrar.
+
+No crear un prompt por fase. El identificador y alcance se toman del roadmap.
+
+### Ramas, CI y despliegue
+
+- Backend y Angular: ramas feature y PR hacia master. Android: rama feature y PR hacia main.
+- CI de backend y Angular valida pushes a ramas de trabajo y Pull Requests; esas validaciones no despliegan.
+- Azure App Service y Azure Static Web Apps solo reciben despliegues automáticos después de un push a master tras el merge.
+- Los cambios solo de documentación, Skills, instrucciones o prompts se excluyen de workflows de despliegue. No se excluyen de la validación de PR.
+- No deshabilitar Actions por fase ni ejecutar despliegues desde ramas feature.
+- Agrupar cambios de fase en un commit coherente por repositorio, no un commit por archivo.

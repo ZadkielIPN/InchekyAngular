@@ -1,29 +1,40 @@
-name: Azure Static Web Apps CI/CD
+name: Azure Static Web Apps — Production
 
+# Deploy only after a commit reaches master. PRs are validated by Angular CI
+# and do not create Azure Static Web Apps preview deployments.
 on:
   push:
     branches:
       - master
-  pull_request:
-    types: [opened, synchronize, reopened, closed]
-    branches:
-      - master
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.github/prompts/**'
+      - '.github/skills/**'
+      - '.github/copilot-instructions.md'
+      - 'CROSS_CLIENT_COORDINATION.md'
+      - 'README.md'
+
+permissions:
+  contents: read
 
 jobs:
   build_and_deploy_job:
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
     runs-on: ubuntu-latest
-    name: Build and Deploy Job
+    name: Build and Deploy Production
     permissions:
       id-token: write
       contents: read
     steps:
-      - uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@v5
         with:
           submodules: true
           lfs: false
+
       - name: Install OIDC Client from Core Package
         run: npm install @actions/core@1.6.0 @actions/http-client
+
       - name: Get Id Token
         uses: actions/github-script@v6
         id: idtoken
@@ -32,25 +43,13 @@ jobs:
             const coredemo = require('@actions/core')
             return await coredemo.getIDToken()
           result-encoding: string
-      - name: Build And Deploy
-        id: builddeploy
-        uses: Azure/static-web-apps-deploy@v1
-        with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_GENTLE_MEADOW_09D0CAE1E }}
-          action: "upload"
-          app_location: "/"
-          api_location: ""
-          output_location: "dist/InchekyAngular/browser"
-          github_id_token: ${{ steps.idtoken.outputs.result }}
 
-  close_pull_request_job:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
-    runs-on: ubuntu-latest
-    name: Close Pull Request Job
-    steps:
-      - name: Close Pull Request
-        id: closepullrequest
+      - name: Build and deploy to Azure Static Web Apps
         uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_GENTLE_MEADOW_09D0CAE1E }}
-          action: "close"
+          action: upload
+          app_location: /
+          api_location: ""
+          output_location: dist/InchekyAngular/browser
+          github_id_token: ${{ steps.idtoken.outputs.result }}
