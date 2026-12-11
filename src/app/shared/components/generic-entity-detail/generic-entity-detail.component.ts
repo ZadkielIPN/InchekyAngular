@@ -9,6 +9,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { TicketService } from '../../../core/services/ticket.service';
 import { LoadingComponent } from '../loading/loading.component';
 import {FormsModule} from '@angular/forms';
+import { apiErrorMessage } from '../../../core/utils/api-error-message';
 
 type Rec = Record<string, any>;
 type DetailType = 'text' | 'money' | 'date' | 'datetime' | 'bool' | 'number';
@@ -49,6 +50,7 @@ const DETAIL_CONFIG: Record<string, EntityDetailConfig> = {
       { label: 'Descripción', key: 'descripcion' },
       { label: 'Peso', key: 'peso', type: 'number' },
       { label: 'Fecha de caducidad', key: 'fechaCaducidad', type: 'date' },
+      { label: 'Estado', key: 'activo', type: 'bool' },
     ],
   },
   proveedores: {
@@ -59,7 +61,7 @@ const DETAIL_CONFIG: Record<string, EntityDetailConfig> = {
       { label: 'Teléfono', key: 'telefono' },
       { label: 'Correo', key: 'email' },
       { label: 'Dirección', key: 'direccion' },
-      { label: 'Activo', key: 'activo', type: 'bool' },
+      { label: 'Estado', key: 'activo', type: 'bool' },
     ],
   },
   clientes: {
@@ -70,6 +72,7 @@ const DETAIL_CONFIG: Record<string, EntityDetailConfig> = {
       { label: 'Rol', key: 'rol' },
       { label: 'Descuento por nivel', value: (r) => LEVEL_DISCOUNT[r['nivelLealtad']] },
       { label: 'Valor de sus puntos', value: (r) => (r['puntos'] ?? 0) * 0.5, type: 'money' },
+      { label: 'Estado', key: 'activo', type: 'bool' },
     ],
   },
   cajeros: {
@@ -82,6 +85,7 @@ const DETAIL_CONFIG: Record<string, EntityDetailConfig> = {
       { label: 'Número de empleado', key: 'numeroEmpleado' },
       { label: 'Turno', key: 'turno' },
       { label: 'Caja asignada', key: 'cajaAsignada' },
+      { label: 'Estado', key: 'activo', type: 'bool' },
     ],
   },
   administradores: {
@@ -92,6 +96,7 @@ const DETAIL_CONFIG: Record<string, EntityDetailConfig> = {
       { label: 'Rol', key: 'rol' },
       { label: 'Correo', key: 'email' },
       { label: 'Número de administrador', key: 'numeroAdministrador' },
+      { label: 'Estado', key: 'activo', type: 'bool' },
     ],
   },
   usuarios: {
@@ -101,13 +106,14 @@ const DETAIL_CONFIG: Record<string, EntityDetailConfig> = {
     fields: [
       { label: 'Rol', key: 'rol' },
       { label: 'Correo', key: 'email' },
+      { label: 'Estado', key: 'activo', type: 'bool' },
     ],
   },
   promociones: {
     label: 'Promoción',
     editable: true,
     titleOf: (r) => r['nombre'],
-    fields: [],
+    fields: [{ label: 'Estado', key: 'activa', type: 'bool' }],
   },
   ventas: {
     label: 'Venta',
@@ -268,13 +274,7 @@ export class GenericEntityDetailComponent {
       },
       error: (error) => {
         this.loading.set(false);
-        this.error.set(
-          error.status === 404
-            ? 'No se encontró el registro.'
-            : error.status === 403
-              ? 'No tienes permiso para ver este registro.'
-              : 'No se pudo cargar la información.',
-        );
+        this.error.set(apiErrorMessage(error, 'No se pudo cargar la información.'));
       },
     });
   }

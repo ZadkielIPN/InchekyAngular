@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductService } from './product.service';
 import { UnidadMedida } from '../../core/models/api.models';
+import { apiErrorMessage } from '../../core/utils/api-error-message';
 
 @Component({
   selector: 'app-product-form',
@@ -58,7 +59,7 @@ export class ProductFormComponent {
       : this.service.create(value, this.file);
     request.subscribe({
       next: () => void this.router.navigate(['/productos']),
-      error: (error) => this.error.set(error.error?.message ?? 'No se pudo guardar.'),
+      error: (error) => this.error.set(apiErrorMessage(error, 'No se pudo guardar el producto.')),
     });
   }
 }

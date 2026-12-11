@@ -59,6 +59,8 @@ export const routes: Routes = [
           title: 'Clientes',
           endpoint: 'clientes',
           columns: ['nombre', 'apellido', 'email', 'puntos', 'nivelLealtad'],
+          statusField: 'activo',
+          deletionPolicy: 'none',
         },
       },
       {
@@ -83,6 +85,8 @@ export const routes: Routes = [
           columns: ['nombre', 'apellido', 'email', 'rol'],
           canCreate: false,
           canEdit: false,
+          canDelete: false,
+          statusField: 'activo',
         },
       },
       {
@@ -93,6 +97,8 @@ export const routes: Routes = [
           title: 'Cajeros',
           endpoint: 'cajeros',
           columns: ['nombre', 'apellido', 'email', 'numeroEmpleado', 'turno', 'cajaAsignada'],
+          statusField: 'activo',
+          deletionPolicy: 'none',
         },
       },
       {
@@ -115,6 +121,8 @@ export const routes: Routes = [
           title: 'Administradores',
           endpoint: 'administradores',
           columns: ['nombre', 'apellido', 'email', 'numeroAdministrador'],
+          statusField: 'activo',
+          deletionPolicy: 'none',
         },
       },
       {
@@ -136,7 +144,9 @@ export const routes: Routes = [
         data: {
           title: 'Promociones',
           endpoint: 'promociones',
-          columns: ['nombre', 'porcentajeDescuento', 'fechaInicio', 'fechaFin', 'activa'],
+          columns: ['nombre', 'porcentajeDescuento', 'fechaInicio', 'fechaFin'],
+          statusField: 'activa',
+          deletionPolicy: 'deactivate',
         },
       },
       {
@@ -161,6 +171,7 @@ export const routes: Routes = [
           columns: ['id', 'fecha', 'cajeroNombre', 'clienteNombre', 'total', 'descuento', 'puntosGanados', 'metodoPago'],
           canEdit: false,
           canDelete: false,
+          deletionPolicy: 'none',
           searchPlaceholder: 'Buscar por cliente, cajero o código de barras...',
         },
       },
@@ -174,6 +185,7 @@ export const routes: Routes = [
           endpoint: 'abastecimientos',
           columns: ['fecha', 'proveedorNombre', 'total'],
           canEdit: false,
+          deletionPolicy: 'restore-inventory',
         },
       },
       { path: 'abastecimientos/nuevo', component: SupplyFormComponent, canActivate: [roleGuard(['ADMINISTRADOR'])] },

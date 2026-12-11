@@ -41,14 +41,26 @@
             @for (column of columns; track column) {
               <th scope="col">{{ displayColumn(column) }}</th>
             }
+            @if (statusField) {
+              <th scope="col">Estado</th>
+            }
             <th scope="col">Acciones</th>
           </tr>
         </thead>
         <tbody>
           @for (item of page()?.content ?? []; track item['id']) {
-            <tr>
+            <tr [class.table-secondary]="isInactive(item)">
               @for (column of columns; track column) {
                 <td>{{ displayValue(item, column) }}</td>
+              }
+              @if (statusField) {
+                <td>
+                  @if (item[statusField] === true) {
+                    <span class="badge text-bg-success">Activo</span>
+                  } @else {
+                    <span class="badge text-bg-secondary">Inactivo</span>
+                  }
+                </td>
               }
               <td>
                 <a
@@ -67,20 +79,36 @@
                     <i class="bi bi-pencil"></i>
                   </a>
                 }
-                @if (canDelete) {
+                @if (canChangeUserStatus) {
+                  <button
+                    class="btn btn-sm"
+                    [class.btn-outline-success]="item['activo'] === false"
+                    [class.btn-outline-warning]="item['activo'] === true"
+                    type="button"
+                    (click)="setUserStatus(item)"
+                    [attr.aria-label]="(item['activo'] === false ? 'Activar ' : 'Desactivar ') + title.toLowerCase()"
+                  >
+                    <i class="bi" [class.bi-person-check]="item['activo'] === false"
+                       [class.bi-person-dash]="item['activo'] === true"></i>
+                    {{ item['activo'] === false ? 'Activar' : 'Desactivar' }}
+                  </button>
+                } @else if (canDelete && !isInactive(item)) {
                   <button
                     class="btn btn-sm btn-outline-danger"
                     type="button"
-                    (click)="remove(item['id'])"
+                    (click)="remove(item)"
+                    [attr.aria-label]="deletionPolicy === 'deactivate' ? 'Desactivar ' + title.toLowerCase() : 'Eliminar abastecimiento'"
                   >
-                    <i class="bi bi-trash"></i>
+                    <i class="bi" [class.bi-person-dash]="deletionPolicy === 'deactivate'"
+                       [class.bi-trash]="deletionPolicy === 'restore-inventory'"></i>
+                    {{ deletionPolicy === 'deactivate' ? 'Desactivar' : 'Eliminar' }}
                   </button>
                 }
               </td>
             </tr>
           } @empty {
             <tr>
-              <td class="empty" [attr.colspan]="columns.length + 1">
+              <td class="empty" [attr.colspan]="columns.length + (statusField ? 2 : 1)">
                 No hay registros disponibles.
               </td>
             </tr>

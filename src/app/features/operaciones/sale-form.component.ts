@@ -2,10 +2,11 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Subject, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
+import { Subject, debounceTime, distinctUntilChanged, finalize, switchMap } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { Cajero, Cliente, Producto, Promocion, Venta } from '../../core/models/api.models';
 import { OperationService } from './operation.service';
+import { apiErrorMessage } from '../../core/utils/api-error-message';
 import {
   EntityDropdownComponent,
   EntityDropdownOption,
@@ -116,16 +117,22 @@ export class SaleFormComponent {
         switchMap((query) => this.service.catalogProducts(query)),
       )
       .subscribe({
-        next: (page) => this.products.set(page.content),
-        error: () => this.error.set('No se pudo cargar el catálogo de productos.'),
+        next: (page) => this.products.set(page.content.filter((product) => product.activo)),
+        error: (error) => this.error.set(apiErrorMessage(error, 'No se pudo cargar el catálogo de productos.')),
       });
-    this.service.clients().subscribe((page) => this.clients.set(page.content));
+    this.service.clients().subscribe({
+      next: (page) => this.clients.set(page.content.filter((client) => client.activo)),
+      error: (error) => this.error.set(apiErrorMessage(error, 'No se pudieron cargar los clientes activos.')),
+    });
     this.service.promotions().subscribe({
-      next: (page) => this.promotions.set(page.content),
-      error: () => this.error.set('No se pudieron cargar las promociones activas.'),
+      next: (page) => this.promotions.set(page.content.filter((promotion) => promotion.activa)),
+      error: (error) => this.error.set(apiErrorMessage(error, 'No se pudieron cargar las promociones activas.')),
     });
     if (this.auth.hasRole('ADMINISTRADOR')) {
-      this.service.cashiers().subscribe((page) => this.cashiers.set(page.content));
+      this.service.cashiers().subscribe({
+        next: (page) => this.cashiers.set(page.content.filter((cashier) => cashier.activo)),
+        error: (error) => this.error.set(apiErrorMessage(error, 'No se pudieron cargar los cajeros activos.')),
+      });
     } else {
       this.selectedCashierId.set(this.auth.currentUser()?.id ?? null);
     }
@@ -167,6 +174,11 @@ export class SaleFormComponent {
     this.nfcClientMessage.set('Buscando cliente...');
     this.service.clientByNfc(uidNfc).subscribe({
       next: (client) => {
+        if (!client.activo) {
+          this.nfcClientMessage.set('El cliente está inactivo. Selecciona un cliente activo.');
+          this.clearNfcClientInput();
+          return;
+        }
         if (!this.clients().some((item) => item.id === client.id)) {
           this.clients.update((clients) => [...clients, client]);
         }
@@ -176,7 +188,7 @@ export class SaleFormComponent {
       },
       error: (error) => {
         this.nfcClientMessage.set(
-          error.error?.message ?? 'No se encontró un cliente con esa tarjeta. Puedes seleccionarlo manualmente.',
+          apiErrorMessage(error, 'No se encontró un cliente con esa tarjeta. Puedes seleccionarlo manualmente.'),
         );
         this.clearNfcClientInput();
       },
@@ -220,6 +232,11 @@ export class SaleFormComponent {
     this.nfcCashierMessage.set('Buscando cajero...');
     this.service.cashierByNfc(uidNfc).subscribe({
       next: (cashier) => {
+        if (!cashier.activo) {
+          this.nfcCashierMessage.set('El cajero está inactivo. Selecciona un cajero activo.');
+          this.clearNfcCashierInput();
+          return;
+        }
         if (!this.cashiers().some((item) => item.id === cashier.id)) {
           this.cashiers.update((cashiers) => [...cashiers, cashier]);
         }
@@ -229,7 +246,7 @@ export class SaleFormComponent {
       },
       error: (error) => {
         this.nfcCashierMessage.set(
-          error.error?.message ?? 'No se encontró un cajero con esa tarjeta. Puedes seleccionarlo manualmente.',
+          apiErrorMessage(error, 'No se encontró un cajero con esa tarjeta. Puedes seleccionarlo manualmente.'),
         );
         this.clearNfcCashierInput();
       },
@@ -314,12 +331,27 @@ export class SaleFormComponent {
       this.error.set('Selecciona un cliente para crear el ticket.');
       return;
     }
+    if (!this.clients().some((client) => client.id === this.selectedClientId() && client.activo)) {
+      this.error.set('Selecciona un cliente activo para crear el ticket.');
+      return;
+    }
     if (!cashierId) {
       this.error.set('Selecciona un cajero.');
       return;
     }
+    if (
+      this.auth.hasRole('ADMINISTRADOR')
+      && !this.cashiers().some((cashier) => cashier.id === cashierId && cashier.activo)
+    ) {
+      this.error.set('Selecciona un cajero activo.');
+      return;
+    }
     if (!this.ticket().length) {
       this.error.set('Agrega al menos un producto al ticket.');
+      return;
+    }
+    if (this.ticket().some((item) => !item.producto.activo)) {
+      this.error.set('El ticket contiene productos inactivos. Retíralos antes de continuar.');
       return;
     }
     if (this.puntosUtilizados() > this.maxPoints()) {
@@ -352,11 +384,12 @@ export class SaleFormComponent {
         precioUnitario: item.producto.precio,
       })),
       efectivoRecibido: this.isCash() ? this.efectivoRecibido() : null,
-    }).subscribe({
+    }).pipe(finalize(() => this.loading.set(false))).subscribe({
       next: (venta) => {
         this.confirmedClientEmail.set(this.selectedClient()?.email ?? '');
         this.confirmedSale.set(venta);
       },
+      error: (error) => this.error.set(apiErrorMessage(error, 'No se pudo registrar la venta.')),
     });
   }
 
@@ -367,8 +400,8 @@ export class SaleFormComponent {
 
   private loadProducts(query = '') {
     this.service.catalogProducts(query).subscribe({
-      next: (page) => this.products.set(page.content),
-      error: () => this.error.set('No se pudo cargar el catálogo de productos.'),
+      next: (page) => this.products.set(page.content.filter((product) => product.activo)),
+      error: (error) => this.error.set(apiErrorMessage(error, 'No se pudo cargar el catálogo de productos.')),
     });
   }
 

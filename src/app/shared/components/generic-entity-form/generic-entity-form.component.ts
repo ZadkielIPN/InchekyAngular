@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { Producto } from '../../../core/models/api.models';
+import { apiErrorMessage } from '../../../core/utils/api-error-message';
 import { switchMap } from 'rxjs';
 import {
   EntityDropdownComponent,
@@ -145,7 +146,7 @@ export class GenericEntityFormComponent {
       : request;
     saveRequest.subscribe({
       next: () => void this.router.navigate(['/', this.endpoint]),
-      error: (error) => this.error.set(error.error?.message ?? 'No se pudo guardar.'),
+      error: (error) => this.error.set(apiErrorMessage(error, 'No se pudo guardar el registro.')),
     });
   }
 

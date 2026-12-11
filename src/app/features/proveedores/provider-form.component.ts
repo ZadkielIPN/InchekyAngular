@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProviderService } from './provider.service';
+import { apiErrorMessage } from '../../core/utils/api-error-message';
 
 @Component({
   selector: 'app-provider-form',
@@ -36,7 +37,7 @@ export class ProviderFormComponent {
       : this.service.create(this.form.getRawValue());
     request.subscribe({
       next: () => void this.router.navigate(['/proveedores']),
-      error: (error) => this.error.set(error.error?.message ?? 'No se pudo guardar.'),
+      error: (error) => this.error.set(apiErrorMessage(error, 'No se pudo guardar el proveedor.')),
     });
   }
 }

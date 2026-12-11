@@ -1,13 +1,11 @@
 <section class="page">
   <div class="page-heading">
     <h1>Productos</h1>
-    <a class="btn btn-primary" routerLink="/productos/nuevo">
-      @if (isAdmin) {
-        <a class="btn btn-primary" routerLink="/productos/nuevo">
-          <i class="bi bi-plus-lg"></i> Nuevo producto
-        </a>
-      }
-    </a>
+    @if (isAdmin) {
+      <a class="btn btn-primary" routerLink="/productos/nuevo">
+        <i class="bi bi-plus-lg"></i> Nuevo producto
+      </a>
+    }
   </div>
   <form class="search-bar" (ngSubmit)="search()">
     <div class="search-input">
@@ -19,6 +17,9 @@
   @if (loading()) {
     <app-loading />
   } @else {
+    @if (error()) {
+      <div class="notice error mb-3" role="alert">{{ error() }}</div>
+    }
     <div class="table-wrap card">
       <table class="table table-hover align-middle mb-0">
         <thead>
@@ -28,19 +29,23 @@
             <th>Precio</th>
             <th>Stock</th>
             <th>Unidad</th>
-            <th>Activo</th>
+            <th>Estado</th>
             <th></th>
           </tr>
         </thead>
         <tbody>
           @for (item of data()?.content ?? []; track item.id) {
-            <tr>
+            <tr [class.table-secondary]="!item.activo">
               <td>{{ item.nombre }}</td>
               <td>{{ item.codigoBarras }}</td>
               <td>{{ item.precio | number: '1.2-2' }}</td>
               <td>{{ item.stock }}</td>
               <td>{{ item.unidadMedida }}</td>
-              <td>{{ item.activo ? 'Sí' : 'No' }}</td>
+              <td>
+                <span class="badge" [class.text-bg-success]="item.activo" [class.text-bg-secondary]="!item.activo">
+                  {{ item.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
               <td>
                 <a class="btn btn-sm btn-outline-secondary me-1" [routerLink]="['/productos', item.id, 'ver']"
                    title="Ver detalles" aria-label="Ver detalles">
@@ -50,9 +55,12 @@
                   <a class="btn btn-sm btn-outline-primary me-1" [routerLink]="['/productos', item.id, 'editar']">
                     <i class="bi bi-pencil"></i>
                   </a>
-                  <button class="btn btn-sm btn-outline-danger" type="button" (click)="remove(item.id)">
-                    <i class="bi bi-trash"></i>
-                  </button>
+                  @if (item.activo) {
+                    <button class="btn btn-sm btn-outline-warning" type="button" (click)="remove(item.id)"
+                            [attr.aria-label]="'Desactivar producto ' + item.nombre">
+                      <i class="bi bi-person-dash"></i> Desactivar
+                    </button>
+                  }
                 }
               </td>
             </tr>

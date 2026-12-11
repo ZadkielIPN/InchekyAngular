@@ -29,11 +29,6 @@ export type UnidadMedida =
   | 'CENTIMETRO'
   | 'PIEZA';
 
-export interface BajaResponse {
-  eliminado: boolean;
-  mensaje: string;
-}
-
 export interface UsuarioSession {
   id: number;
   nombre: string;
@@ -66,7 +61,12 @@ export interface Usuario {
   apellido: string;
   email: string;
   rol: Rol;
+  activo: boolean;
   uidNfc?: string;
+}
+
+export interface UsuarioEstadoRequest {
+  activo: boolean;
 }
 
 export interface Proveedor {

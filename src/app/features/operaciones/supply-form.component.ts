@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { OperationService } from './operation.service';
 import { Producto, Proveedor } from '../../core/models/api.models';
+import { apiErrorMessage } from '../../core/utils/api-error-message';
 import {
   EntityDropdownComponent,
   EntityDropdownOption,
@@ -35,26 +36,31 @@ export class SupplyFormComponent {
     this.service.products().subscribe({
       next: (products) => {
         this.products.set(products);
-        this.productOptions.set(products.map((product) => ({
+        this.productOptions.set(products.filter((product) => product.activo).map((product) => ({
           id: product.id,
           label: product.nombre,
           secondary: `${product.codigoBarras} · Stock ${product.stock}`,
           icon: 'bi-box-seam',
         })));
       },
-      error: () => this.error.set('No se pudieron cargar los productos para el abastecimiento.'),
+      error: (error) => this.error.set(
+        apiErrorMessage(error, 'No se pudieron cargar los productos para el abastecimiento.'),
+      ),
     });
     this.service.providers().subscribe({
       next: (page) => {
-        this.providers.set(page.content);
-        this.providerOptions.set(page.content.map((provider) => ({
+        const activeProviders = page.content.filter((provider) => provider.activo);
+        this.providers.set(activeProviders);
+        this.providerOptions.set(activeProviders.map((provider) => ({
           id: provider.id,
           label: provider.nombre,
           secondary: provider.email,
           icon: 'bi-truck',
         })));
       },
-      error: () => this.error.set('No se pudieron cargar los proveedores para el abastecimiento.'),
+      error: (error) => this.error.set(
+        apiErrorMessage(error, 'No se pudieron cargar los proveedores para el abastecimiento.'),
+      ),
     });
   }
 
@@ -88,8 +94,9 @@ export class SupplyFormComponent {
 
     this.service.createSupply(this.form.getRawValue()).subscribe({
       next: () => void this.router.navigate(['/abastecimientos']),
-      error: (error) =>
-        this.error.set(error.error?.message ?? 'No se pudo registrar el abastecimiento.'),
+      error: (error) => this.error.set(
+        apiErrorMessage(error, 'No se pudo registrar el abastecimiento.'),
+      ),
     });
   }
 }

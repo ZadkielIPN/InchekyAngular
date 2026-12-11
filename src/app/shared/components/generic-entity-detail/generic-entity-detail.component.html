@@ -73,7 +73,11 @@
                 @case ('date') { {{ row.value | date:'dd/MM/yyyy' }} }
                 @case ('datetime') { {{ row.value | date:'dd/MM/yyyy HH:mm' }} }
                 @case ('number') { {{ row.value | number:'1.0-3' }} }
-                @case ('bool') { {{ row.value ? 'Sí' : 'No' }} }
+                @case ('bool') {
+                  <span class="badge" [class.text-bg-success]="row.value" [class.text-bg-secondary]="!row.value">
+                    {{ row.value ? 'Activo' : 'Inactivo' }}
+                  </span>
+                }
                 @default { {{ row.value }} }
                 }
               </dd>
@@ -148,6 +152,9 @@
         @case ('abastecimientos') {
           <section class="panel mb-3">
             <h2 class="h5 mb-3">Productos abastecidos</h2>
+            <p class="notice mb-3">
+              Los detalles individuales solo pueden eliminarse junto con el abastecimiento completo.
+            </p>
             <div class="table-responsive">
               <table class="table align-middle mb-0">
                 <thead>
