@@ -25,12 +25,15 @@ Estas instrucciones aplican a todo el repositorio del frontend InchekyAngular. R
 
 ## Estado de autenticación y backend
 
-- El flujo actual usa sesión HTTP con cookie `JSESSIONID` y el interceptor configura `withCredentials: true`.
-- El interceptor actual redirige a `/login` ante HTTP 401. Revisa el comportamiento existente antes de alterarlo.
-- El frontend conserva datos de sesión/usuario en `localStorage`; esos datos no son prueba autoritativa de autenticación ni autorización.
-- Los guards y la visibilidad por rol son controles de experiencia de usuario. El backend debe autorizar cada operación protegida.
-- Está prevista la incorporación de Spring Security en el backend. No presupongas que eso implica JWT. No migres a tokens, no elimines cookies ni cambies el flujo de sesión hasta inspeccionar el contrato real implementado.
-- Cuando se implemente seguridad, verifica autenticación, sesiones, CORS, CSRF, cookies, expiración y respuestas HTTP en el backend antes de adaptar el cliente. Nunca debilites controles para hacer funcionar el frontend.
+- La arquitectura objetivo aprobada para Incheky es Spring Security con JWT bearer access tokens para endpoints protegidos.
+- Esto es una decisión de arquitectura, no una afirmación de que la migración ya esté desplegada. El baseline actual históricamente usa HttpSession/JSESSIONID y el interceptor con withCredentials: true; verifica el backend y el contrato OpenAPI antes de cambiarlo.
+- Hasta que el backend implemente y publique el contrato JWT, conserva el flujo actual sin enviar tokens especulativos.
+- Después del cutover, usa access tokens de vida corta solo en memoria y nunca guardes access/refresh tokens en localStorage o sessionStorage.
+- No inventes endpoints de login, NFC, refresh, logout o usuario actual. Consume el contrato generado por Spring Boot.
+- La solución de renovación del navegador debe resolver explícitamente los dominios reales de Azure, SameSite, cookies HttpOnly/Secure, CORS y CSRF; evalúa BFF o dominios same-site cuando corresponda.
+- Usa interceptor funcional con Bearer solo hacia el origen API previsto, renovación single-flight y reintento acotado. Diferencia 401 de 403.
+- Guards y datos de rol en frontend son UX; el backend autoriza cada operación protegida.
+- Para cambios de autenticación consulta .github/skills/incheky-api-contract/SKILL.md y CROSS_CLIENT_COORDINATION.md; actualiza pruebas junto con el flujo.
 
 ## Entornos
 
