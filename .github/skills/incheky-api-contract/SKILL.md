@@ -27,33 +27,20 @@ For every API-related task:
 - For multipart requests, match exact backend part names and content types. Do not manually set a multipart Content-Type header; let the browser generate the boundary.
 - Do not change an endpoint contract only to make the current frontend code compile.
 
-## Current authentication baseline
+## Authentication: approved JWT target, not-yet-migrated baseline
 
-The frontend currently uses HTTP session authentication:
-- Requests are sent with `withCredentials: true` by the functional API interceptor.
-- The backend session cookie is `JSESSIONID`.
-- The interceptor currently navigates to `/login` on HTTP 401.
-- `AuthService` calls the current `/auth/login`, `/auth/login/nfc`, `/auth/register`, `/auth/me` and `/auth/logout` paths.
-- The client stores a user/session representation in `localStorage` under `incheky-session`.
+The approved target is JWT bearer access-token authentication with Spring Security. The current frontend/backend implementation may still use HttpSession/JSESSIONID; inspect both before every change and do not pretend the target has already shipped.
 
-This is a description of the current implementation, not proof that local storage represents a valid server session. Do not treat it as an authoritative authentication credential. Do not store passwords, session identifiers, access tokens or refresh tokens in localStorage.
-
-## Planned Spring Security work
-
-Spring Security is planned but must not be anticipated as an assumed JWT migration.
-
-Before adapting the frontend to a future security implementation, verify:
-- Authentication mechanism (session, HTTP Basic, bearer token or another explicitly implemented mechanism).
-- Session creation, persistence, expiration and invalidation behavior.
-- Cookie attributes such as Secure, HttpOnly and SameSite, as applicable.
-- CORS allowed origins, credentials support and preflight behavior.
-- CSRF protection and how the backend expects the token to be obtained and sent.
-- Public and protected endpoints, role/authority mapping and error responses.
-- Login/logout semantics and behavior after session expiration.
-
-Keep `withCredentials: true` and the existing session flow unless the implemented backend contract explicitly changes. Do not introduce JWT, token refresh logic, localStorage tokens, or cookie workarounds without evidence from backend code and an approved migration.
-
-Never disable CSRF, weaken CORS, broaden public endpoints or bypass backend authorization to resolve a frontend error.
+Until backend implementation and generated OpenAPI prove the new contract, preserve the existing working session flow. Once the JWT contract is released:
+- Use only actual backend-documented login, standard/NFC login, refresh, logout and current-user paths and DTOs.
+- Attach a short-lived access token through Authorization: Bearer only to the configured API origin and only when required.
+- Keep the access token in memory; never store access or refresh tokens, passwords or session identifiers in localStorage/sessionStorage. The existing incheky-session user/display record is not an authentication credential.
+- Do not design token issuance, refresh semantics or endpoint paths independently of the backend.
+- The backend Plan must resolve how Angular receives/renews credentials. Evaluate the current Azure Static Web Apps/App Service origin relationship, same-site custom domains or BFF, HttpOnly/Secure refresh cookies, SameSite, third-party-cookie behavior, exact CORS and CSRF requirements before choosing a browser transport.
+- If refresh uses an HttpOnly cookie, send credentials only where required, implement the backend-defined CSRF defense and coordinate refresh/logout behavior. Do not assume CORS is a CSRF defense.
+- Implement single-flight refresh, bounded retry, and clear handling of 401 (unauthenticated) versus 403 (forbidden). Never create an infinite refresh/retry loop.
+- Route guards and role checks remain UX controls only; the backend must authorize each protected operation.
+- Update tests and generated-contract verification together with the authentication flow. Never disable security controls to make a request succeed.
 
 ## Errors and resilience
 
